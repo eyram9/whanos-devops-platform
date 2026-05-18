@@ -1,0 +1,9 @@
+# Fichiers sensibles Ansible
+group_vars/vars.yml
+group_vars/vault.yml
+*.retry
+
+# Fichiers temporaires
+*.tmp
+*.log
+

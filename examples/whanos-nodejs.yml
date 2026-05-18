@@ -1,0 +1,16 @@
+# Exemple pour une application Node.js (Express)
+
+deployment:
+  replicas: 2
+  
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "256Mi"
+      cpu: "200m"
+  
+  ports:
+    - 3000  # Port Node.js par défaut
+

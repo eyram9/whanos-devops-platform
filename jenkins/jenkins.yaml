@@ -1,0 +1,127 @@
+jenkins:
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "admin"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+          
+  authorizationStrategy:
+    globalMatrix:
+      permissions:
+        - "Overall/Administer:admin"
+        - "Overall/Read:authenticated"
+
+  remotingSecurity:
+    enabled: true
+
+jobs:
+  - script: >
+      folder('Whanos base images')
+  - script: >
+      folder('Projects')
+
+  - script: >
+      freeStyleJob('Whanos base images/whanos-c') {
+        description('Build Whanos C base image')
+        steps {
+          shell('''
+            cd /home/pharelouindou/G-DOP-500-COT-5-1-whanos-3/images/c
+            docker build -t whanos-c -f Dockerfile.base .
+          ''')
+        }
+      }
+  
+  - script: >
+      freeStyleJob('Whanos base images/whanos-java') {
+        description('Build Whanos Java base image')
+        steps {
+          shell('''
+            cd /home/pharelouindou/G-DOP-500-COT-5-1-whanos-3/images/java
+            docker build -t whanos-java -f Dockerfile.base .
+          ''')
+        }
+      }
+  
+  - script: >
+      freeStyleJob('Whanos base images/whanos-javascript') {
+        description('Build Whanos JavaScript base image')
+        steps {
+          shell('''
+            cd /home/pharelouindou/G-DOP-500-COT-5-1-whanos-3/images/javascript
+            docker build -t whanos-javascript -f Dockerfile.base .
+          ''')
+        }
+      }
+  
+  - script: >
+      freeStyleJob('Whanos base images/whanos-python') {
+        description('Build Whanos Python base image')
+        steps {
+          shell('''
+            cd /home/pharelouindou/G-DOP-500-COT-5-1-whanos-3/images/python
+            docker build -t whanos-python -f Dockerfile.base .
+          ''')
+        }
+      }
+  
+  - script: >
+      freeStyleJob('Whanos base images/whanos-befunge') {
+        description('Build Whanos Befunge base image')
+        steps {
+          shell('''
+            cd /home/pharelouindou/G-DOP-500-COT-5-1-whanos-3/images/befunge
+            docker build -t whanos-befunge -f Dockerfile.base .
+          ''')
+        }
+      }
+
+  - script: >
+      freeStyleJob('Whanos base images/Build all base images') {
+        description('Trigger all base image builds')
+        steps {
+          downstreamParameterized {
+            trigger('Whanos base images/whanos-c, Whanos base images/whanos-java, Whanos base images/whanos-javascript, Whanos base images/whanos-python, Whanos base images/whanos-befunge') {
+              block {
+                buildStepFailure('FAILURE')
+                failure('FAILURE')
+                unstable('UNSTABLE')
+              }
+            }
+          }
+        }
+      }
+
+  - script: >
+      freeStyleJob('link-project') {
+        description('Link a new project to Whanos infrastructure')
+        parameters {
+          stringParam('PROJECT_NAME', '', 'Name of the project')
+          stringParam('GIT_URL', '', 'Git repository URL')
+          stringParam('GIT_CREDENTIALS_ID', '', 'Git credentials ID (leave empty for public repos)')
+        }
+        steps {
+          systemGroovyCommand(new File('/home/pharelouindou/G-DOP-500-COT-5-1-whanos-3/scripts/link-project.groovy').text)
+        }
+      }
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - usernamePassword:
+              scope: GLOBAL
+              id: "docker-registry"
+              username: "${DOCKER_REGISTRY_USER}"
+              password: "${DOCKER_REGISTRY_PASSWORD}"
+              description: "Docker Registry credentials"
+          - usernamePassword:
+              scope: GLOBAL
+              id: "github-token"
+              username: "${GITHUB_USERNAME}"
+              password: "${GITHUB_TOKEN}"
+              description: "GitHub Personal Access Token for private repositories"
+
+unclassified:
+  location:
+    url: "${JENKINS_URL}"

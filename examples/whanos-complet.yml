@@ -1,0 +1,21 @@
+# Exemple COMPLET - Configuration complète avec ressources et ports multiples
+
+deployment:
+  # Nombre d'instances de l'application
+  replicas: 3
+  
+  # Ressources Kubernetes
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "250m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+  
+  # Ports multiples (un Service sera créé pour chaque port)
+  ports:
+    - 8080
+    - 3000
+    - 5000
+

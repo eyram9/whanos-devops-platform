@@ -1,0 +1,4 @@
+FROM maven:3-eclipse-temurin-21
+SHELL ["/bin/bash", "-c"]
+WORKDIR /app
+CMD ["/bin/bash"]

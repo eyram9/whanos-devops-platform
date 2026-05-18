@@ -1,0 +1,120 @@
+---
+# Playbook principal pour déployer l'infrastructure Whanos
+# Usage: ansible-playbook -i inventory/hosts.yml playbooks/deploy.yml
+
+- name: Deploy Whanos Infrastructure
+  hosts: all
+  become: yes
+  gather_facts: yes
+  
+  pre_tasks:
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+      when: ansible_os_family == "Debian"
+    
+    - name: Ensure Python3 is installed
+      apt:
+        name:
+          - python3
+          - python3-pip
+        state: present
+
+  tasks:
+    - name: Display deployment start
+      debug:
+        msg: "Starting Whanos infrastructure deployment..."
+
+- name: Install Docker on all hosts
+  hosts: all
+  become: yes
+  roles:
+    - geerlingguy.docker
+
+- name: Deploy Docker Registry
+  hosts: registry
+  become: yes
+  tasks:
+    - name: Create registry data directory
+      file:
+        path: "{{ registry_data_dir }}"
+        state: directory
+        mode: '0755'
+    
+    - name: Start Docker Registry container
+      docker_container:
+        name: registry
+        image: registry:2
+        state: started
+        restart_policy: always
+        ports:
+          - "{{ registry_port }}:5000"
+        volumes:
+          - "{{ registry_data_dir }}:/var/lib/registry"
+
+- name: Deploy Kubernetes Cluster
+  hosts: k8s_cluster
+  become: yes
+  tasks:
+    - name: Install Kubernetes dependencies
+      apt:
+        name:
+          - apt-transport-https
+          - ca-certificates
+          - curl
+        state: present
+    
+    - name: Note about Kubespray
+      debug:
+        msg: |
+          Pour déployer Kubernetes, utilise Kubespray manuellement:
+          1. git clone https://github.com/kubernetes-sigs/kubespray
+          2. Copie inventory/hosts.yml vers kubespray/inventory/whanos/
+          3. ansible-playbook -i inventory/whanos/hosts.yml cluster.yml
+          
+          Ou utilise un outil comme kubeadm, k3s, ou minikube pour le développement local.
+
+- name: Deploy Jenkins
+  hosts: jenkins
+  become: yes
+  tasks:
+    - name: Note about Jenkins
+      debug:
+        msg: |
+          Jenkins est déjà configuré via Docker Compose dans ce projet.
+          Pour déployer sur un serveur distant, utilise le role Jenkins manuel
+          ou déploie via Docker Compose avec les volumes appropriés.
+
+- name: Create Whanos namespace in Kubernetes
+  hosts: kube_control_plane
+  become: yes
+  tasks:
+    - name: Create namespace
+      kubernetes.core.k8s:
+        state: present
+        definition:
+          apiVersion: v1
+          kind: Namespace
+          metadata:
+            name: "{{ whanos_namespace }}"
+      when: kubectl is defined
+      ignore_errors: yes
+
+- name: Display deployment summary
+  hosts: localhost
+  gather_facts: no
+  tasks:
+    - name: Show access information
+      debug:
+        msg:
+          - "=== Whanos Infrastructure Deployment ==="
+          - "Note: Ce playbook configure les bases."
+          - "Pour Jenkins: utilise docker-compose-whanos.yml"
+          - "Pour Kubernetes: utilise Kubespray ou kubeadm"
+          - ""
+          - "Prochaines étapes:"
+          - "  1. Configure les IPs dans inventory/hosts.yml"
+          - "  2. Installe les roles: ansible-galaxy install -r requirements.yml"
+          - "  3. Lance le playbook complet"
+

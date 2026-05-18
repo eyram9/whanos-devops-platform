@@ -1,0 +1,38 @@
+version: '3.8'
+services:
+  jenkins:
+    build:
+      context: ./jenkins
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /home/pharelouindou/G-DOP-500-COT-5-1-whanos-3:/home/pharelouindou/G-DOP-500-COT-5-1-whanos-3:ro
+      - /home/pharelouindou/G-DOP-500-COT-5-1-whanos-3/jenkins/init-scripts:/var/jenkins_home/init.groovy.d:ro
+      - ~/.kube/config:/root/.kube/config:ro
+    environment:
+      - JENKINS_OPTS=--httpPort=8080
+      - CASC_JENKINS_CONFIG=/home/pharelouindou/G-DOP-500-COT-5-1-whanos-3/jenkins/jenkins.yaml
+      - JENKINS_ADMIN_PASSWORD=${JENKINS_ADMIN_PASSWORD:-whanos123}
+      - JENKINS_URL=${JENKINS_URL:-http://localhost:8080}
+      - DOCKER_REGISTRY_USER=${DOCKER_REGISTRY_USER:-admin}
+      - DOCKER_REGISTRY_PASSWORD=${DOCKER_REGISTRY_PASSWORD:-admin123}
+      - GITHUB_USERNAME=${GITHUB_USERNAME:-pharelouindou}
+      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
+    user: root
+
+  registry:
+    image: registry:2
+    ports:
+      - "5000:5000"
+    volumes:
+      - registry_data:/var/lib/registry
+    environment:
+      - REGISTRY_STORAGE_FILESYSTEM_ROOTDIRECTORY=/var/lib/registry
+
+volumes:
+  jenkins_home:
+  registry_data:

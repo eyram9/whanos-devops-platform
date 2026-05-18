@@ -1,0 +1,6 @@
+# Exemple SIMPLE - Minimum requis pour déployer sur Kubernetes
+# Juste le déploiement avec 1 réplique
+
+deployment:
+  replicas: 1
+

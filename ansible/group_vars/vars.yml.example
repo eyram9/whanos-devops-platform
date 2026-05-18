@@ -1,0 +1,17 @@
+---
+# Exemple de fichier de variables pour Ansible Vault
+# Copie ce fichier vers group_vars/vars.yml et chiffre-le avec ansible-vault
+
+# Secrets (à chiffrer avec Ansible Vault)
+vault_admin_password: "your-secure-password"
+vault_registry_password: "your-registry-password"
+vault_github_token: "your-github-token"
+
+# Configuration réseau
+jenkins_host: "192.168.1.10"
+registry_host: "192.168.1.11"
+k8s_master_host: "192.168.1.12"
+k8s_worker_hosts:
+  - "192.168.1.13"
+  - "192.168.1.14"
+

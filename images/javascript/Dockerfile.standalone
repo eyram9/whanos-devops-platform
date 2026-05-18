@@ -1,0 +1,10 @@
+FROM node:20.9
+SHELL ["/bin/bash", "-c"]
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm ci --only=production && npm cache clean --force
+
+COPY app/ app/
+
+CMD ["node", "."]

@@ -1,0 +1,28 @@
+---
+# Variables globales pour tous les hosts
+
+# Docker configuration
+docker_version: "24.0"
+docker_compose_version: "2.23.0"
+
+# Registry configuration
+registry_port: 5000
+registry_data_dir: /var/lib/registry
+registry_domain: "localhost"  # À changer selon ton setup
+
+# Jenkins configuration
+jenkins_version: "2.492.2"
+jenkins_home: /var/lib/jenkins
+jenkins_port: 8080
+jenkins_admin_user: admin
+jenkins_admin_password: "{{ vault_admin_password | default('whanos123') }}"
+
+# Kubernetes configuration
+kube_version: "v1.28.0"
+kube_network_plugin: calico
+kube_service_addresses: "10.96.0.0/12"
+kube_pods_subnet: "10.244.0.0/16"
+
+# Whanos configuration
+whanos_namespace: "whanos"
+

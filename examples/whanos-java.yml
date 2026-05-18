@@ -1,0 +1,16 @@
+# Exemple pour une application Java (Spring Boot)
+
+deployment:
+  replicas: 2
+  
+  resources:
+    requests:
+      memory: "512Mi"    # Java nécessite plus de mémoire
+      cpu: "250m"
+    limits:
+      memory: "1Gi"
+      cpu: "500m"
+  
+  ports:
+    - 8080  # Port Spring Boot par défaut
+
